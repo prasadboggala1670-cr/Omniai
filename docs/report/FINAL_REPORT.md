@@ -109,4 +109,4 @@ The generated JWT key is under the ignored `backend\.local\` directory. No secre
 
 ## Git
 
-The repository has no configured remote. Author history was not rewritten because the requested name and email were placeholders. The final implementation commit hash and resulting log are recorded in the accompanying completion response after commit verification.
+The repository has no configured remote. The implementation commit is `02f90be822486d817d4123800818d255930552f9` (`Omniai: final corrections`). The requested author rewrite was not performed because the name and email were literal placeholders; no local Git identity was changed. The new commit uses the existing Copilot author identity recorded in the repository history.
