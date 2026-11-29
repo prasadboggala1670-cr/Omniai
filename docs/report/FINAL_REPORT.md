@@ -17,7 +17,7 @@ Implementation commit: `64f59a58b76424f04f0b248b505061bd6269a368` (`Omniai: comp
 | Complaint workflow | PASS | Submit, own list/detail, admin filters, status update, history, and stats passed in the demo |
 | Keyword classifier | PASS | 20/20 representative category examples correct; two additional edge cases passed |
 | Frontend | PASS | Six pages loaded in browser verification with no final page errors; workflow APIs passed |
-| Python ML service | PASS | 150 balanced CSV records; `/health` and `/predict` returned successfully; held-out accuracy 30/30 |
+| Python ML service | PASS | 150 balanced CSV records; `/health` and `/predict` returned successfully; hand-written sample score 30/30 (not an independent accuracy estimate) |
 | Documentation | PASS | Architecture, ER/use-case diagrams, module guide, 25 test cases, screenshot checklist, conclusion/future scope, and 25 viva questions added |
 | Automated tests | PASS | `mvn clean test`: 24 tests, 0 failures, 0 errors |
 | Demo script | PASS | 14/14 API and cleanup checks passed; port 8080 was free at completion |
@@ -45,10 +45,11 @@ Implementation commit: `64f59a58b76424f04f0b248b505061bd6269a368` (`Omniai: comp
 
 ## Classifier results
 
-- Keyword classifier: **20/20** representative cases correct; two ambiguity/unknown-text edge cases passed.
-- TF-IDF + Logistic Regression: **30/30** held-out cases correct.
+- Keyword classifier: **20/20** hand-written representative cases correct; two ambiguity/unknown-text edge cases passed. These cases check selected keyword behavior rather than estimate generalization accuracy.
+- TF-IDF + Logistic Regression: **30/30** hand-written sample cases classified as expected. One normalized sample is an exact duplicate of a training row; this is not a held-out evaluation and is not a trustworthy estimate of generalization accuracy.
 - Training set: **150** original sample rows, balanced at 25 rows for each of six categories.
 - The AI sample prediction returned confidence `0.379`, below the configured `0.55` backend threshold; the backend therefore uses its keyword fallback for that low-confidence example.
+- The 20 keyword examples were authored in the Java parameterized test; none exactly match a normalized training row. The 30 ML examples were authored as a separate Python list; one exactly matches a normalized training row. Examples are synthetic, deliberately clear category examples, and are not a representative independent dataset.
 
 ## Database mode
 
@@ -207,7 +208,7 @@ All 101 Git-visible project files included in the implementation commit are list
 ## Known issues and next steps
 
 - Configure MySQL credentials locally and validate the `dev` profile against a real MySQL server before deployment. The local secret file remains ignored.
-- The 150-row training set and 30-case evaluation are synthetic and small; collect reviewed, representative examples before relying on model confidence in production.
+- The 150-row training set and 30 hand-written sample check are synthetic and small; the sample check includes one exact training-row duplicate and is not a proper held-out evaluation. Collect reviewed, representative examples and evaluate with a stratified, disjoint test set before relying on model confidence in production.
 - The sample AI confidence was below the configured threshold, so the tested request correctly used keyword fallback. Tune the threshold only after evaluating representative validation data.
 - The local Maven test runtime was Java 21; compilation uses `--release 17`. Run with a Java 17 runtime as a final deployment compatibility check.
 - One early exploratory test run, before the database-backed `UserDetailsService` was wired, emitted Spring Security's temporary generated development-password banner. That test process ended; the configuration was corrected, and later test/startup logs confirmed the banner was absent. The generated value is not repeated here, but the earlier output cannot be recalled.

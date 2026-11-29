@@ -36,7 +36,7 @@ TEST_CASES = [
 
 def main() -> None:
     correct = sum(predict(text)[0] == expected for text, expected in TEST_CASES)
-    print(f"ML held-out accuracy: {correct}/{len(TEST_CASES)}")
+    print(f"ML synthetic sample score: {correct}/{len(TEST_CASES)}")
     if correct != len(TEST_CASES):
         raise SystemExit(1)
 
