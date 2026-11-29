@@ -1,0 +1,40 @@
+erDiagram
+    USER ||--o{ COMPLAINT : submits
+    USER ||--o{ COMPLAINT_HISTORY : changes
+    DEPARTMENT ||--o{ COMPLAINT : handles
+    COMPLAINT ||--o{ COMPLAINT_HISTORY : records
+
+    USER {
+        bigint id PK
+        string name
+        string email UK
+        string password_hash
+        string role
+        datetime created_at
+    }
+    DEPARTMENT {
+        bigint id PK
+        string name
+        string category UK
+    }
+    COMPLAINT {
+        bigint id PK
+        string title
+        string description
+        string category
+        string status
+        float confidence
+        bigint department_id FK
+        bigint created_by_id FK
+        datetime created_at
+        datetime updated_at
+    }
+    COMPLAINT_HISTORY {
+        bigint id PK
+        bigint complaint_id FK
+        bigint changed_by_id FK
+        string previous_status
+        string new_status
+        string note
+        datetime changed_at
+    }

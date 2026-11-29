@@ -1,0 +1,10 @@
+flowchart LR
+    V[Villager browser] -->|HTTPS / JSON / JWT| API[Spring Boot REST API]
+    A[Administrator browser] -->|HTTPS / JSON / JWT| API
+    API --> AUTH[Auth and role security]
+    API --> WF[Complaint workflow and history]
+    WF --> DB[(MySQL or H2)]
+    WF -->|classify complaint| CLASS[Classifier adapter]
+    CLASS -->|POST /predict| ML[FastAPI service]
+    CLASS -->|fallback when unavailable or low confidence| KW[Keyword classifier]
+    ML --> MODEL[TF-IDF + Logistic Regression]

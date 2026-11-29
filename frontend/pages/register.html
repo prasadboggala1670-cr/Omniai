@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | Omniai</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/auth.js"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <a class="brand" href="../index.html">Omniai<span>Village care, connected.</span></a>
+    <p class="eyebrow">Get started</p>
+    <h1>Create your villager account</h1>
+    <p class="muted">Join the community and keep up with local services.</p>
+    <form id="register-form" class="form-stack">
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="name" maxlength="100" required>
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="190" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="button" type="submit">Create account</button>
+      <p id="form-message" class="message" role="status" aria-live="polite"></p>
+    </form>
+    <p class="auth-footnote">Already registered? <a href="login.html">Sign in</a></p>
+  </main>
+</body>
+</html>

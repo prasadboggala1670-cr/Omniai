@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin dashboard | Omniai</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/admin.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">Omniai<span>Village care, connected.</span></a>
+    <nav aria-label="Account navigation"><span id="user-name" class="nav-user"></span><button class="text-button" data-logout>Sign out</button></nav>
+  </header>
+  <main class="page-shell">
+    <section class="page-heading"><div><p class="eyebrow">Administration</p><h1>Village service desk</h1><p class="muted">Review incoming issues, monitor trends, and update work status.</p></div></section>
+    <section class="stats-grid" id="stats-grid" aria-live="polite"><div class="stat-card"><span>Total complaints</span><strong id="total-count">—</strong></div></section>
+    <section class="admin-grid">
+      <div class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">At a glance</p><h2>Reports by status</h2></div></div><div id="status-chart" class="bar-chart" aria-label="Complaints by status"></div></div>
+      <div class="panel"><div class="panel-heading"><div><p class="eyebrow">Classification</p><h2>Reports by category</h2></div></div><div id="category-chart" class="bar-chart"></div></div>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">Incoming work</p><h2>All complaints</h2></div></div>
+      <form id="complaint-filters" class="filter-row">
+        <label>Status<select name="status"><option value="">All statuses</option><option>SUBMITTED</option><option>ASSIGNED</option><option>IN_PROGRESS</option><option>RESOLVED</option><option>CLOSED</option></select></label>
+        <label>Category<select name="category"><option value="">All categories</option><option>WATER</option><option>ELECTRICITY</option><option>ROADS</option><option>SANITATION</option><option>HEALTH</option><option>OTHER</option></select></label>
+        <label>Department<input name="department" placeholder="Any department"></label>
+        <button class="button button-small" type="submit">Filter</button>
+      </form>
+      <div id="admin-complaints" class="complaint-list"><p class="muted">Loading complaints…</p></div>
+    </section>
+  </main>
+</body>
+</html>

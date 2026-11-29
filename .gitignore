@@ -1,0 +1,43 @@
+# Java and Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+ENV/
+**/.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+credentials/
+**/credentials/
+**/*credential*
+**/*secret*
+*.pem
+*.key
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+
+backend/src/main/resources/application-local.properties
+
+# VS Code
+.vscode/

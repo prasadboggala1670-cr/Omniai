@@ -1,0 +1,20 @@
+flowchart LR
+    Villager([Villager])
+    Admin([Administrator])
+    Register((Register / sign in))
+    Submit((Submit complaint))
+    Track((View own complaints))
+    List((Filter complaint queue))
+    Update((Update status))
+    History((Review status history))
+    Stats((View service statistics))
+
+    Villager --> Register
+    Villager --> Submit
+    Villager --> Track
+    Admin --> Register
+    Admin --> List
+    Admin --> Update
+    Admin --> History
+    Admin --> Stats
+    Submit -. includes .-> Classify((AI / keyword classification))

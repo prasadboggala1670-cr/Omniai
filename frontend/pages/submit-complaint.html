@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submit a complaint | Omniai</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/complaints.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">Omniai<span>Village care, connected.</span></a>
+    <nav aria-label="Account navigation"><a href="villager-dashboard.html">Dashboard</a><button class="text-button" data-logout>Sign out</button></nav>
+  </header>
+  <main class="page-shell narrow-shell">
+    <a class="back-link" href="villager-dashboard.html">← Dashboard</a>
+    <section class="panel form-panel">
+      <p class="eyebrow">Tell us what happened</p>
+      <h1>Submit a complaint</h1>
+      <p class="muted">Your report is automatically routed to a likely service category. You can follow updates in My complaints.</p>
+      <form id="complaint-form" class="form-stack">
+        <label for="title">Short title</label>
+        <input id="title" name="title" maxlength="140" placeholder="e.g. Water leaking near the school" required>
+        <label for="description">Describe the issue</label>
+        <textarea id="description" name="description" rows="7" maxlength="4000" placeholder="Include where it is and any useful details." required></textarea>
+        <button class="button" type="submit">Send complaint</button>
+        <p id="form-message" class="message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

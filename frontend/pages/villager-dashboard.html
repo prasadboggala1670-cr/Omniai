@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Omniai</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/complaints.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">Omniai<span>Village care, connected.</span></a>
+    <nav aria-label="Account navigation"><span id="user-name" class="nav-user"></span><button class="text-button" data-logout>Sign out</button></nav>
+  </header>
+  <main class="page-shell">
+    <section class="page-heading">
+      <div><p class="eyebrow">Villager space</p><h1>Your community dashboard</h1><p class="muted">Report an issue or see how your reports are progressing.</p></div>
+      <a class="button" href="submit-complaint.html">Submit a complaint</a>
+    </section>
+    <section class="feature-grid">
+      <a class="feature-card" href="submit-complaint.html"><span class="feature-icon">＋</span><h2>Share a concern</h2><p>Tell your village team what needs attention.</p></a>
+      <a class="feature-card" href="my-complaints.html"><span class="feature-icon">↗</span><h2>My complaints</h2><p>Review your reports and their latest status.</p></a>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">Recent activity</p><h2>Your latest reports</h2></div><a href="my-complaints.html">View all</a></div>
+      <div id="recent-complaints" class="complaint-list"><p class="muted">Loading your complaints…</p></div>
+    </section>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      Omniai.requireRole("VILLAGER");
+      Omniai.renderUserName();
+      Omniai.loadRecentComplaints("recent-complaints", 3);
+    });
+  </script>
+</body>
+</html>
