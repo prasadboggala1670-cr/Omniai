@@ -2,7 +2,9 @@
 
 ## Result
 
-**PROJECT COMPLETE: ALL CHECKS PASSED**
+**NOT COMPLETE: 1 SAFETY CHECK FAILED**
+
+All implementation, test, API, and cleanup checks passed. However, an early exploratory test run emitted Spring Security's temporary development password banner before the default user was disabled. The application configuration was corrected and subsequent runs were clean, but the earlier output cannot be recalled; therefore the strict no-password-output requirement was not fully met.
 
 Implementation commit: `64f59a58b76424f04f0b248b505061bd6269a368` (`Omniai: completed project`).
 
@@ -20,6 +22,7 @@ Implementation commit: `64f59a58b76424f04f0b248b505061bd6269a368` (`Omniai: comp
 | Automated tests | PASS | `mvn clean test`: 24 tests, 0 failures, 0 errors |
 | Demo script | PASS | 14/14 API and cleanup checks passed; port 8080 was free at completion |
 | Git safety | PASS | Local properties, Maven output/logs, and Python virtual environment are ignored and absent from status |
+| No-password-output constraint | FAIL | One early test output included Spring Security's ephemeral generated development-password banner; later output verified the banner absent |
 
 ## API endpoint verification
 
@@ -207,5 +210,5 @@ All 101 Git-visible project files included in the implementation commit are list
 - The 150-row training set and 30-case evaluation are synthetic and small; collect reviewed, representative examples before relying on model confidence in production.
 - The sample AI confidence was below the configured threshold, so the tested request correctly used keyword fallback. Tune the threshold only after evaluating representative validation data.
 - The local Maven test runtime was Java 21; compilation uses `--release 17`. Run with a Java 17 runtime as a final deployment compatibility check.
-- One early exploratory test run, before the database-backed `UserDetailsService` was wired, emitted Spring Security's temporary generated development-password banner. That test process ended; the configuration was corrected, and later test/startup logs confirmed the banner was absent. The generated value is not repeated here.
+- One early exploratory test run, before the database-backed `UserDetailsService` was wired, emitted Spring Security's temporary generated development-password banner. That test process ended; the configuration was corrected, and later test/startup logs confirmed the banner was absent. The generated value is not repeated here, but the earlier output cannot be recalled.
 - Capture the requested screenshots using synthetic data and follow the sanitization checklist.
