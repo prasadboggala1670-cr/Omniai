@@ -30,6 +30,10 @@ credentials/
 **/credentials/
 **/*credential*
 **/*secret*
+**/*password*
+**/*token*
+**/admin-login.txt
+**/run-all-processes.json
 *.pem
 *.key
 
@@ -38,6 +42,7 @@ credentials/
 Thumbs.db
 
 backend/src/main/resources/application-local.properties
+backend/.local/
 
 # VS Code
 .vscode/

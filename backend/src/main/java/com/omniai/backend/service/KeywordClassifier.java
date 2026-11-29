@@ -12,10 +12,33 @@ import java.util.Map;
 @Component
 public class KeywordClassifier {
     private static final Map<Category, List<String>> KEYWORDS = Map.of(
-            Category.WATER, List.of("water", "tap", "pipe", "leak", "drinking", "supply", "borewell", "pump"),
-            Category.ELECTRICITY, List.of("electricity", "power", "outage", "streetlight", "street light", "transformer", "electric", "wire", "blackout"),
-            Category.ROADS, List.of("road", "pothole", "pavement", "bridge", "street", "sidewalk", "traffic", "footpath"),
-            Category.SANITATION, List.of("garbage", "waste", "trash", "sewage", "drain", "drainage", "sewer", "litter", "sanitation"),
+            Category.WATER, List.of(
+                    "water", "watter", "waterr", "tap", "taps", "pipe", "pipes", "pipeline", "pipelines",
+                    "leak", "leaks", "leaking", "leeking", "leek", "leeks", "drinking", "supply",
+                    "borewell", "borewells", "well", "wells", "handpump", "handpumps", "hand pump",
+                    "hand pumps", "pump", "pumps", "faucet", "faucets", "faucett", "faucetts",
+                    "hydrant", "hydrants", "reservoir", "reservoirs"
+            ),
+            Category.ELECTRICITY, List.of(
+                    "electricity", "electricty", "electicity", "electric", "electrical", "power",
+                    "outage", "outages", "blackout", "blackouts", "streetlight", "streetlights",
+                    "street light", "street lights", "transformer", "transformers", "wire", "wires",
+                    "cable", "cables", "current", "voltage", "bulb", "bulbs", "lamp", "lamps",
+                    "fuse", "fuses", "grid", "socket", "sockets", "light", "lights"
+            ),
+            Category.ROADS, List.of(
+                    "road", "roads", "roadway", "roadways", "pothole", "potholes", "pot hole",
+                    "pot holes", "pothols", "pavement", "pavements", "bridge", "bridges", "brige",
+                    "briges", "street", "streets", "sidewalk", "sidewalks", "footpath", "footpaths",
+                    "lane", "lanes", "traffic", "crossing", "crossings", "culvert", "culverts",
+                    "path", "paths", "crater", "craters", "resurfacing", "asphalt"
+            ),
+            Category.SANITATION, List.of(
+                    "garbage", "garbadge", "rubbish", "trash", "litter", "waste", "wastewater",
+                    "sewage", "sweage", "drain", "drains", "dran", "drainage", "sewer", "sewers",
+                    "sewerage", "sanitation", "sanittion", "bin", "bins", "dumpster", "dumpsters",
+                    "toilet", "toilets", "latrine", "latrines", "clogged", "blockage"
+            ),
             Category.HEALTH, List.of("clinic", "hospital", "doctor", "medicine", "medical", "health", "vaccine", "ambulance", "healthcare"),
             Category.OTHER, List.of()
     );

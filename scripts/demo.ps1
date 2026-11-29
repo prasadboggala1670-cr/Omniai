@@ -1,3 +1,8 @@
+param(
+    [ValidateSet('H2', 'MySQL')]
+    [string]$DatabaseProfile = 'H2'
+)
+
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $backend = Join-Path $root 'backend'
@@ -146,6 +151,9 @@ try {
     if (-not (Test-Path -LiteralPath $wrapper -PathType Leaf)) {
         throw 'Maven wrapper is missing from backend.'
     }
+    if ($DatabaseProfile -eq 'MySQL' -and -not (Test-Path -LiteralPath (Join-Path $backend 'src\main\resources\application-local.properties') -PathType Leaf)) {
+        throw 'MySQL profile requires backend\src\main\resources\application-local.properties; create it locally without committing it.'
+    }
     if (-not (Test-Port8080Free)) {
         throw 'Port 8080 is already in use; the demo will not stop an unrelated process.'
     }
@@ -159,8 +167,9 @@ try {
 
     $env:OMNIAI_ADMIN_EMAIL = $adminEmail
     $env:OMNIAI_ADMIN_PASSWORD = $adminPassword
+    $springProfiles = if ($DatabaseProfile -eq 'MySQL') { 'dev,local' } else { 'dev,h2' }
     $appProcess = Start-Process -FilePath $wrapper `
-        -ArgumentList @('spring-boot:run', '-Dspring-boot.run.profiles=dev,h2') `
+        -ArgumentList @('spring-boot:run', "-Dspring-boot.run.profiles=$springProfiles") `
         -WorkingDirectory $backend `
         -RedirectStandardOutput $logPath `
         -RedirectStandardError $errorPath `

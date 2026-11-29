@@ -33,6 +33,7 @@ Omniai/
 │   ├── app/                         FastAPI prediction and model loading
 │   ├── data/complaints.csv          150 labeled sample complaints
 │   ├── models/                      Trained classifier output
+│   ├── evaluate.py                  Stratified held-out evaluation
 │   ├── train.py
 │   └── requirements.txt
 ├── docs/
@@ -42,6 +43,8 @@ Omniai/
 │   └── report/                      Final verification report
 └── scripts/
     ├── demo.ps1                     Local API acceptance demo
+    ├── run-all.ps1                  Opens backend, frontend, and AI windows
+    ├── stop-all.ps1                 Stops the recorded Omniai process trees
     ├── root-setup.ps1
     ├── reset-root-password.ps1
     └── setup-and-verify.ps1
@@ -49,7 +52,7 @@ Omniai/
 
 ## Run locally
 
-The `dev,h2` profiles provide an isolated in-memory database for development and demos; they do not require MySQL.
+The `dev,h2` profiles provide an isolated in-memory database for development and demos; they do not require MySQL. From the project root, `.\scripts\run-all.ps1` opens three visible PowerShell windows for the backend (8080), frontend (5500), and AI service (8000). It reads the administrator credentials from `%LOCALAPPDATA%\Omniai\admin-login.txt`, which must contain `OMNIAI_ADMIN_EMAIL=...` and `OMNIAI_ADMIN_PASSWORD=...` lines. The script does not display those values. Stop only the processes recorded by the launcher with `.\scripts\stop-all.ps1`.
 
 ```powershell
 # Backend (from backend/)
@@ -62,13 +65,27 @@ py -m http.server 5500
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe train.py
-.\.venv\Scripts\python.exe test_model.py
+.\.venv\Scripts\python.exe evaluate.py
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://localhost:5500`. The browser frontend uses the backend at `http://localhost:8080`. Registering creates a villager account. For an administrator, set `OMNIAI_ADMIN_EMAIL` and `OMNIAI_ADMIN_PASSWORD` in the backend process environment before startup; the bootstrapper creates an admin only when both values are present and never logs them. The backend generates a random JWT signing key at startup unless `JWT_SECRET` is configured, so generated tokens become invalid after a restart.
+Open `http://localhost:5500`. The browser frontend uses the backend at `http://localhost:8080`. Registering creates a villager account. The administrator bootstrap reads `OMNIAI_ADMIN_EMAIL` and `OMNIAI_ADMIN_PASSWORD` from the backend process environment and never logs them.
 
-The AI service is optional. Configure `AI_SERVICE_URL` to use it; when it is unavailable or its confidence is below the backend threshold, complaint creation falls back to the built-in keyword classifier.
+The AI service is optional. Configure `AI_SERVICE_URL` to use it; when it is unavailable or its confidence is below the backend threshold, complaint creation falls back to the built-in keyword classifier. The ML evaluation uses a stratified 80/20 split (seed 42) and is reported as a small synthetic dataset; it is not evidence of production accuracy.
+
+## Database profiles
+
+Use the H2 profile for demos and tests. To use MySQL, first configure the local database and the ignored `backend\src\main\resources\application-local.properties` with the project setup procedure; do not commit that file. Then run the demo with:
+
+```powershell
+.\scripts\demo.ps1 -DatabaseProfile MySQL
+```
+
+This selects Spring profiles `dev,local`; the default demo profile is `dev,h2`. MySQL mode requires a running local MySQL service, the `smartvillage_db` database, and a valid `omniai_user` password. Do not put database credentials in source files or logs.
+
+## Security
+
+Passwords are stored as BCrypt hashes. Administrator credentials and MySQL credentials are supplied locally and ignored by Git. JWT signing uses the Base64 `JWT_SECRET` environment variable when configured; otherwise a random 256-bit key is created in `backend\.local\jwt-secret.key`, with access restricted to the current account. The generated key persists across backend restarts and is ignored by Git. Tokens and credentials must never be copied into logs, screenshots, or commits.
 
 ## Verify
 
@@ -76,8 +93,14 @@ The AI service is optional. Configure `AI_SERVICE_URL` to use it; when it is una
 # Backend unit and HTTP workflow tests (from backend/)
 .\mvnw.cmd clean test
 
-# End-to-end local API demo (from the project root)
+# End-to-end demo with H2 (from the project root)
 .\scripts\demo.ps1
+
+# End-to-end demo with MySQL (after local MySQL setup)
+.\scripts\demo.ps1 -DatabaseProfile MySQL
+
+# Stratified held-out ML evaluation (from ai-service/)
+.\.venv\Scripts\python.exe evaluate.py
 ```
 
-See [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md) for the architecture, modules, API details, test cases, and viva questions.
+See [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md) for architecture, module details, API routes, test cases, MySQL setup, limitations, and viva questions.

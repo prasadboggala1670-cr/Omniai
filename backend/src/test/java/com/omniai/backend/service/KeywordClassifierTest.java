@@ -16,11 +16,13 @@ class KeywordClassifierTest {
 
     @ParameterizedTest
     @MethodSource("samples")
-    void classifiesTwentyRepresentativeComplaints(String text, Category expected) {
+    void classifiesRepresentativeAndEdgeComplaints(String text, Category expected) {
         Classification result = classifier.classify(text);
 
         assertEquals(expected, result.category());
-        assertTrue(result.confidence() >= 0.55);
+        if (expected != Category.OTHER) {
+            assertTrue(result.confidence() >= 0.55);
+        }
     }
 
     static Stream<Arguments> samples() {
@@ -44,7 +46,22 @@ class KeywordClassifierTest {
                 Arguments.of("The clinic needs a doctor.", Category.HEALTH),
                 Arguments.of("The hospital has no medicine.", Category.HEALTH),
                 Arguments.of("Please arrange a vaccine at the health center.", Category.HEALTH),
-                Arguments.of("An ambulance is needed for this emergency.", Category.HEALTH)
+                Arguments.of("An ambulance is needed for this emergency.", Category.HEALTH),
+                Arguments.of("Both public taps and pipes are leaking.", Category.WATER),
+                Arguments.of("A waterr faucetts is leeking near the home.", Category.WATER),
+                Arguments.of("The borewells and handpumps have no supply.", Category.WATER),
+                Arguments.of("Several street lights, bulbs, and fuses have failed.", Category.ELECTRICITY),
+                Arguments.of("An electicity cable and transformer need repair.", Category.ELECTRICITY),
+                Arguments.of("Potholes and damaged roadways block the lanes.", Category.ROADS),
+                Arguments.of("The briges and sidewalks are unsafe.", Category.ROADS),
+                Arguments.of("Garbadge bins and sewer drains are overflowing.", Category.SANITATION),
+                Arguments.of("The toilets and latrines need rubbish collection.", Category.SANITATION),
+                Arguments.of("A water leak and a road pothole are both urgent.", Category.OTHER),
+                Arguments.of("The power cable and garbage drain both need attention.", Category.OTHER),
+                Arguments.of("Water, road, clinic, and garbage problems need help.", Category.OTHER),
+                Arguments.of("A leaking pipe is beside a blocked sewer drain.", Category.OTHER),
+                Arguments.of("Please improve the village services soon.", Category.OTHER),
+                Arguments.of("The public notice needs updating.", Category.OTHER)
         );
     }
 

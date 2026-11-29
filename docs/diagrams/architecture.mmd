@@ -2,6 +2,7 @@ flowchart LR
     V[Villager browser] -->|HTTPS / JSON / JWT| API[Spring Boot REST API]
     A[Administrator browser] -->|HTTPS / JSON / JWT| API
     API --> AUTH[Auth and role security]
+    AUTH --> KEY[JWT_SECRET environment or ignored local key file]
     API --> WF[Complaint workflow and history]
     WF --> DB[(MySQL or H2)]
     WF -->|classify complaint| CLASS[Classifier adapter]
