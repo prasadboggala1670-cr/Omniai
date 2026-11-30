@@ -112,4 +112,4 @@ The generated JWT key is under the ignored `backend\.local\` directory. No secre
 
 ## Git
 
-The repository has no configured remote. The implementation commit is `02f90be822486d817d4123800818d255930552f9` (`Omniai: final corrections`). The requested author rewrite was not performed because the name and email were literal placeholders; no local Git identity was changed. The new commit uses the existing Copilot author identity recorded in the repository history.
+The repository has no configured remote. The implementation commit is `02f90be822486d817d4123800818d255930552f9` (`Omniai: final corrections`). The H2 startup cleanup commit is `94ce6984f435cbfb1e39ed562a71d4560e81bfc6` (`Omniai: clean H2 startup verification`). The requested author rewrite was not performed because the name and email were literal placeholders; no local Git identity was changed. New commits used the existing Copilot author identity recorded in the repository history.
