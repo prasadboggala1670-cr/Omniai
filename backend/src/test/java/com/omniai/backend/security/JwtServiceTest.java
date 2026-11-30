@@ -33,6 +33,7 @@ class JwtServiceTest {
 
         assertEquals(user.getEmail(), claims.getSubject());
         assertEquals(Role.VILLAGER.name(), claims.get("role", String.class));
+        assertEquals(0, claims.get("ver", Integer.class));
         assertFalse(java.nio.file.Files.exists(unusedFile));
     }
 
@@ -51,6 +52,7 @@ class JwtServiceTest {
 
         assertEquals(user.getEmail(), claims.getSubject());
         assertEquals(Role.VILLAGER.name(), claims.get("role", String.class));
+        assertEquals(0, claims.get("ver", Integer.class));
         assertTrue(java.nio.file.Files.exists(keyFile));
     }
 }

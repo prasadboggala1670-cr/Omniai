@@ -31,15 +31,16 @@
   }
 
   async function request(path, options = {}) {
-    const headers = new Headers(options.headers || {});
-    if (options.body && !headers.has("Content-Type")) {
+    const { auth = true, ...fetchOptions } = options;
+    const headers = new Headers(fetchOptions.headers || {});
+    if (fetchOptions.body && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
-    const token = getToken();
+    const token = auth ? getToken() : null;
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
-    const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    const response = await fetch(`${API_BASE}${path}`, { ...fetchOptions, headers });
     if (!response.ok) {
       if (response.status === 401) {
         clearSession();

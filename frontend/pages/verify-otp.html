@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify code | Omniai</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/auth-flow.js"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <a class="brand" href="../index.html">Omniai<span>Village care, connected.</span></a>
+    <p class="eyebrow">Email verification</p>
+    <h1>Check your email</h1>
+    <p class="muted">Enter the 6-digit code sent to your registered email. The code expires in 5 minutes.</p>
+    <form id="otp-form" class="form-stack">
+      <label for="email-display">Email address</label>
+      <input id="email-display" type="email" readonly>
+      <label for="otp">Verification code</label>
+      <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+             pattern="[0-9]{6}" maxlength="6" aria-describedby="otp-help" required>
+      <small id="otp-help" class="muted">Do not share this code with anyone.</small>
+      <button class="button" type="submit">Verify OTP</button>
+      <button id="resend-otp" class="text-button" type="button" disabled>Resend code in 60s</button>
+      <p id="form-message" class="message" role="status" aria-live="polite"></p>
+    </form>
+    <p class="auth-footnote"><a href="forgot-password.html">Use a different email</a></p>
+  </main>
+</body>
+</html>

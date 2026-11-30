@@ -1,6 +1,8 @@
 package com.omniai.backend.security;
 
+import com.omniai.backend.entity.User;
 import com.omniai.backend.enums.Role;
+import com.omniai.backend.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -19,9 +21,11 @@ import java.util.List;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -36,10 +40,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtService.parse(token);
                 String email = claims.getSubject();
-                String roleClaim = claims.get("role", String.class);
-                if (email != null && roleClaim != null
+                Object versionClaim = claims.get("ver");
+                int tokenVersion = versionClaim instanceof Number number ? number.intValue() : 0;
+                User user = email == null
+                        ? null
+                        : userRepository.findByEmailIgnoreCase(email).orElse(null);
+                if (user != null && user.getTokenVersion() == tokenVersion
                         && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    Role role = Role.valueOf(roleClaim);
+                    Role role = user.getRole();
                     var authentication = new UsernamePasswordAuthenticationToken(
                             email,
                             null,

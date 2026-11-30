@@ -27,8 +27,8 @@ Omniai/
 ├── frontend/
 │   ├── index.html
 │   ├── css/style.css
-│   ├── js/                          API, authentication, complaints, admin
-│   └── pages/                       Register, login, villager, and admin pages
+│   ├── js/                          API, authentication, password recovery, complaints, admin
+│   └── pages/                       Auth, password recovery, villager, and admin pages
 ├── ai-service/
 │   ├── app/                         FastAPI prediction and model loading
 │   ├── data/complaints.csv          150 labeled sample complaints
@@ -72,6 +72,24 @@ py -m venv .venv
 Open `http://localhost:5500`. The browser frontend uses the backend at `http://localhost:8080`. Registering creates a villager account. The administrator bootstrap reads `OMNIAI_ADMIN_EMAIL` and `OMNIAI_ADMIN_PASSWORD` from the backend process environment and never logs them.
 
 The AI service is optional. Configure `AI_SERVICE_URL` to use it; when it is unavailable or its confidence is below the backend threshold, complaint creation falls back to the built-in keyword classifier. The ML evaluation uses a stratified 80/20 split (seed 42) and is reported as a small synthetic dataset; it is not evidence of production accuracy.
+
+## Password recovery
+
+The login page links to a three-step recovery flow: request an email code, verify the 6-digit OTP, then set a new password. Configure an SMTP provider in the backend process environment before using email delivery:
+
+```powershell
+$env:SMTP_HOST = "smtp.example.com"
+$env:SMTP_PORT = "587"
+$env:SMTP_USERNAME = "your-smtp-user"
+$env:SMTP_PASSWORD = "<provider app password>"
+$env:SMTP_AUTH = "true"
+$env:SMTP_STARTTLS = "true"
+$env:SMTP_FROM = "no-reply@example.com"
+```
+
+Keep the SMTP password in a secret manager or process environment; do not commit it, put it in frontend files, or print it. Start the backend with the same environment variables. OTPs expire after 5 minutes, resend is limited to once every 60 seconds, email sends are limited to 5 per account per hour, and verification allows 5 incorrect attempts. OTPs are BCrypt-hashed in the `password_reset` table and are sent only by email; they are not returned by the API or logged. A verified OTP grants a short-lived reset token, stored in the browser's session storage and hashed in the database. Resetting the password increments the user's token version and invalidates their existing JWTs. Password changes require 8–72 characters with uppercase, lowercase, a number, and a special character.
+
+The API endpoints are `POST /api/auth/password-reset/request`, `/resend`, `/verify`, and `/complete`. `.\mvnw.cmd clean test` tests the full reset/login path using a mocked SMTP sender; it does not deliver email. A real reset requires working SMTP settings.
 
 ## Database profiles
 

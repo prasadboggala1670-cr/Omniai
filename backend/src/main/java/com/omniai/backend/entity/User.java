@@ -43,6 +43,9 @@ public class User {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
+
     @PrePersist
     void setCreatedAt() {
         if (createdAt == null) {
