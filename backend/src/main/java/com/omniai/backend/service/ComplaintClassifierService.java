@@ -43,6 +43,9 @@ public class ComplaintClassifierService {
             if (prediction != null && prediction.category() != null
                     && prediction.confidence() >= confidenceThreshold) {
                 Category category = Category.valueOf(prediction.category().trim().toUpperCase(Locale.ROOT));
+                if (category == Category.OTHER) {
+                    return keywordClassifier.classify(text);
+                }
                 return new Classification(category, prediction.confidence());
             }
         } catch (RestClientException | IllegalArgumentException exception) {

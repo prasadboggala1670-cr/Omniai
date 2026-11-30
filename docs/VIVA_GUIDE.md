@@ -123,7 +123,7 @@ Omniai provides villager registration/sign-in, complaint submission and private 
 
 ### Verified results
 
-The final submission check’s backend clean test run passed **40 tests with 0 failures and 0 errors**. The API acceptance demo passed **14/14 checks**. The keyword classifier’s focused test set passed **35/35 examples**. The held-out ML run used a stratified 120/30 split, seed 42, with 0 overlaps removed: accuracy **0.5667**, macro precision **0.4762**, and macro recall **0.5667**. The verified H2 admin flow also registered a villager, submitted the water complaint, found it in the admin queue, moved it to `ASSIGNED` with a history note, verified the status-statistic delta, and confirmed the villager saw the updated status. See [FINAL_REPORT.md](report/FINAL_REPORT.md) for the recorded evidence.
+The admin-dashboard browser verification’s backend clean test run passed **41 tests with 0 failures and 0 errors**. The API acceptance demo passed **14/14 checks**. The keyword classifier’s focused test set passed **35/35 examples**. The held-out ML run used a stratified 120/30 split, seed 42, with 0 overlaps removed: accuracy **0.5667**, macro precision **0.4762**, and macro recall **0.5667**. In the browser, the water complaint was assigned, the statistics updated, and the villager saw the new status. A regression test also verifies that a strong keyword match is used when ML predicts `OTHER`. See [FINAL_REPORT.md](report/FINAL_REPORT.md) for the recorded evidence.
 
 ### Limitations
 

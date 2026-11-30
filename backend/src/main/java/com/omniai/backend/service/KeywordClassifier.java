@@ -23,6 +23,7 @@ public class KeywordClassifier {
                     "electricity", "electricty", "electicity", "electric", "electrical", "power",
                     "outage", "outages", "blackout", "blackouts", "streetlight", "streetlights",
                     "street light", "street lights", "transformer", "transformers", "wire", "wires",
+                    "street light not working",
                     "cable", "cables", "current", "voltage", "bulb", "bulbs", "lamp", "lamps",
                     "fuse", "fuses", "grid", "socket", "sockets", "light", "lights"
             ),

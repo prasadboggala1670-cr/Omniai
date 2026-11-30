@@ -12,6 +12,7 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 |---|---|---|
 | ML evaluation replaced hand-written sample score | PASS | Stratified 80/20 split, seed 42, train-only fit, 30 disjoint test rows, 0 overlaps; metrics below |
 | Keyword vocabulary and test coverage expanded | PASS | 35 explicit classifier examples, including misspellings, plurals, ambiguous text, and no-keyword cases; all passed |
+| Electricity phrase classified correctly when ML predicts OTHER | PASS | Added `street light not working` keyword and keyword fallback for ML `OTHER`; focused regression test passes |
 | JWT key survives backend restart | PASS | `JwtServiceTest` verified environment-key precedence and token validation after constructing a second service with the persisted local key |
 | Visible three-service startup/shutdown scripts | PASS | Both scripts parse; credential loader supports local `email`/`password` fields and environment-variable keys |
 | H2 API workflow | PASS | Current admin flow verified registration, classification, queue visibility, status/note/history, statistic delta, and villager visibility |
@@ -22,7 +23,7 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 
 ## Verification results
 
-- **Maven:** `.\mvnw.cmd clean test` — 40 tests, 0 failures, 0 errors, 0 skipped; build succeeded.
+- **Maven:** `.\mvnw.cmd clean test` — 41 tests, 0 failures, 0 errors, 0 skipped; build succeeded.
 - **H2 demo:** 14/14 checks passed, covering health, registration/login, complaint submission and reading, admin queue/filter/status/history/stats, villager denial, and port-8080 cleanup.
 - **H2 live startup:** the backend started in `dev,h2` with Hikari start completed, JPA initialized, Tomcat on port 8080, and `Started BackendApplication`; `/api/health` returned HTTP 200.
 - **Live AI service:** `/health` returned HTTP 200 with `model_loaded=true`; `/predict` classified a water complaint and returned a measured confidence.
@@ -39,6 +40,37 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 | Status update and history | PASS | `PATCH /api/admin/complaints/{id}/status` HTTP 200; status `ASSIGNED`; history verified the note `Assigned to water team for inspection.` |
 | Statistics | PASS | Before/after API responses verified `SUBMITTED` decreased by 1 and `ASSIGNED` increased by 1 |
 | Villager confirmation | PASS | Villager logged in again; `GET /api/complaints/my` returned the same complaint as `ASSIGNED` |
+
+## Admin dashboard browser test
+
+Playwright ran the live UI flow in one browser window against the `dev,h2` backend. A disposable admin was bootstrapped from process-only environment variables; the real local admin credential file was not read. No password or token was captured. The electricity complaint initially returned `OTHER`; the classifier was corrected to consult the keyword classifier when ML predicts `OTHER`, and the flow was rerun successfully.
+
+| Step | Result | Evidence |
+|---|---|---|
+| Services | PASS | Backend `/api/health`, AI `/health`, and frontend `/` all returned HTTP 200 |
+| Villager registration and login | PASS | Registration confirmation; villager dashboard loaded |
+| Water complaint | PASS | `Water pipe leaking near the school` classified as `WATER` |
+| Electricity complaint | PASS | `Street light not working on main road` classified as `ELECTRICITY` after classifier fix |
+| Villager complaint list | PASS | Both complaints were visible |
+| Admin dashboard | PASS | Dashboard loaded; total count was 2; status/category chart values were numeric; both complaints were listed |
+| Category and status filters | PASS | `ELECTRICITY + SUBMITTED` and `WATER + SUBMITTED` each returned only the matching complaint |
+| Admin assignment and statistics | PASS | Water complaint changed to `ASSIGNED` with note `Assigned to water team`; chart showed `ASSIGNED=1`, `SUBMITTED=1` |
+| Villager confirmation | PASS | My complaints showed the water complaint as `ASSIGNED` |
+| Logout and console | PASS | Signed out to landing page; 0 browser console/page errors |
+| Cleanup | PASS | Started services stopped; ports 8080, 5500, and 8000 confirmed free |
+
+Viewport screenshots were reviewed; none shows a password, token, or browser storage:
+
+1. `docs/screenshots/images/01-landing.png`
+2. `docs/screenshots/images/02-register.png`
+3. `docs/screenshots/images/03-login.png`
+4. `docs/screenshots/images/04-villager-dashboard.png`
+5. `docs/screenshots/images/05-submit-water.png`
+6. `docs/screenshots/images/06-my-complaints.png`
+7. `docs/screenshots/images/07-admin-dashboard.png`
+8. `docs/screenshots/images/08-admin-status-update.png`
+9. `docs/screenshots/images/09-admin-assigned.png`
+10. `docs/screenshots/images/10-villager-assigned.png`
 - **Keyword classifier:** 35/35 expected classifications passed. This is a focused behavior test, not a population accuracy estimate.
 - **ML held-out evaluation:** 120 training rows, 30 test rows, 5 per category, 0 normalized test/training overlaps. Dataset is small and synthetic.
 
@@ -106,13 +138,13 @@ The visible launcher reads `%LOCALAPPDATA%\Omniai\admin-login.txt`, supporting `
 - `.gitignore`, `README.md`
 - `ai-service/evaluate.py` (added), `ai-service/train.py`, `ai-service/test_model.py` (removed)
 - `backend/src/main/java/com/omniai/backend/security/JwtService.java`
-- `backend/src/main/java/com/omniai/backend/service/KeywordClassifier.java`
+- `backend/src/main/java/com/omniai/backend/service/ComplaintClassifierService.java`, `KeywordClassifier.java`
 - `backend/src/main/resources/application.properties`
 - `backend/src/test/java/com/omniai/backend/security/JwtServiceTest.java`
-- `backend/src/test/java/com/omniai/backend/service/KeywordClassifierTest.java`
+- `backend/src/test/java/com/omniai/backend/service/ComplaintClassifierServiceTest.java` (new), `KeywordClassifierTest.java`
 - `scripts/demo.ps1`, `scripts/run-all.ps1` (added), `scripts/stop-all.ps1` (added)
 - `docs/PROJECT_DOCUMENTATION.md`, `docs/diagrams/architecture.mmd`, `docs/report/FINAL_REPORT.md`
-- `docs/screenshots/CHECKLIST.md`, `docs/screenshots/SCREENSHOT_GUIDE.md` (new), `docs/VIVA_GUIDE.md` (new)
+- `docs/screenshots/CHECKLIST.md`, `docs/screenshots/SCREENSHOT_GUIDE.md` (new), `docs/screenshots/images/*.png` (10 new), `docs/VIVA_GUIDE.md` (new)
 - `README.md`
 
 The generated JWT key is under the ignored `backend\.local\` directory. No secret file was intentionally staged.
