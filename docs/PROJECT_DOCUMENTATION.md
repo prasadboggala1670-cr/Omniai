@@ -76,7 +76,7 @@ From the project root, `.\scripts\run-all.ps1` opens visible PowerShell windows 
 
 ## Test cases
 
-The backend test suite passed **80 tests with 0 failures and 0 errors** in the verified clean run. It includes 35 keyword classification examples, JWT behavior, and HTTP workflow tests for villager registration/login, complaint submission and retrieval, admin status changes, and denial of villager access to admin endpoints. The 25 manual and API scenarios are listed in [test-cases/TEST_CASES.md](test-cases/TEST_CASES.md).
+The backend test suite passed **40 tests with 0 failures and 0 errors** in the final submission check. It includes 35 keyword classification examples, JWT behavior, and HTTP workflow tests for villager registration/login, complaint submission and retrieval, admin status changes, and denial of villager access to admin endpoints. The 25 manual and API scenarios are listed in [test-cases/TEST_CASES.md](test-cases/TEST_CASES.md).
 
 ## Screenshot checklist
 

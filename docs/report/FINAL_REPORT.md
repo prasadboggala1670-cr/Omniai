@@ -22,7 +22,7 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 
 ## Verification results
 
-- **Maven:** `.\mvnw.cmd clean test` — 80 tests, 0 failures, 0 errors, 0 skipped; build succeeded.
+- **Maven:** `.\mvnw.cmd clean test` — 40 tests, 0 failures, 0 errors, 0 skipped; build succeeded.
 - **H2 demo:** 14/14 checks passed, covering health, registration/login, complaint submission and reading, admin queue/filter/status/history/stats, villager denial, and port-8080 cleanup.
 - **H2 live startup:** the backend started in `dev,h2` with Hikari start completed, JPA initialized, Tomcat on port 8080, and `Started BackendApplication`; `/api/health` returned HTTP 200.
 - **Live AI service:** `/health` returned HTTP 200 with `model_loaded=true`; `/predict` classified a water complaint and returned a measured confidence.
