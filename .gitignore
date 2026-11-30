@@ -46,3 +46,13 @@ backend/.local/
 
 # VS Code
 .vscode/
+
+# Allow password-reset implementation files while keeping generic secret files ignored.
+!backend/src/main/java/com/omniai/backend/service/PasswordResetService.java
+!backend/src/main/java/com/omniai/backend/entity/PasswordReset.java
+!backend/src/main/java/com/omniai/backend/repository/PasswordResetRepository.java
+!backend/src/main/java/com/omniai/backend/dto/PasswordReset*.java
+!backend/src/main/java/com/omniai/backend/dto/ResetTokenResponse.java
+!backend/src/test/java/com/omniai/backend/controller/PasswordResetIntegrationTest.java
+!frontend/pages/forgot-password.html
+!frontend/pages/reset-password.html

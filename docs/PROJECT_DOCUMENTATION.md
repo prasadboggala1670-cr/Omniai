@@ -20,6 +20,7 @@ See [diagrams/architecture.mmd](diagrams/architecture.mmd), [diagrams/er.mmd](di
 |---|---|
 | Backend configuration | Datasource profiles, CORS, password encoding, service clients, and startup bootstrap |
 | Authentication | Villager registration, administrator bootstrap from environment, BCrypt hashes, and signed JWTs |
+| Password recovery | SMTP-delivered OTPs, hashed database records, resend/attempt throttles, one-use reset grants, and JWT revocation |
 | Complaint workflow | Ownership-protected villager views, admin filters, status-transition validation, history, and statistics |
 | Keyword classifier | Fast, deterministic category fallback with a confidence score |
 | AI service | FastAPI health and prediction endpoints backed by TF-IDF and Logistic Regression |
@@ -33,6 +34,10 @@ See [diagrams/architecture.mmd](diagrams/architecture.mmd), [diagrams/er.mmd](di
 | GET | `/api/health` | Public | Backend health |
 | POST | `/api/auth/register` | Public | Create a villager account |
 | POST | `/api/auth/login` | Public | Authenticate and issue a JWT |
+| POST | `/api/auth/password-reset/request` | Public | Request an email OTP without revealing whether the account exists |
+| POST | `/api/auth/password-reset/resend` | Public | Resend an OTP after the cooldown |
+| POST | `/api/auth/password-reset/verify` | Public | Verify an OTP and receive a short-lived reset grant (never returns the OTP) |
+| POST | `/api/auth/password-reset/complete` | Public | Consume a reset grant and replace the BCrypt password hash |
 | POST | `/api/complaints` | Villager | Submit and classify a complaint |
 | GET | `/api/complaints/my` | Villager | List the signed-in villager's complaints |
 | GET | `/api/complaints/{id}` | Villager | Read an owned complaint |
@@ -70,13 +75,15 @@ The default `dev` profile targets MySQL. Use the `h2` profile alongside `dev` fo
 
 Passwords are stored as BCrypt hashes. Admin bootstrap credentials are read from `OMNIAI_ADMIN_EMAIL` and `OMNIAI_ADMIN_PASSWORD`; no default admin or hard-coded password exists. `JWT_SECRET` may provide a Base64-encoded key; otherwise the backend generates a random 256-bit signing key and persists it in the ignored `backend/.local/jwt-secret.key`. The file and its containing directory are restricted to the current account; tokens remain verifiable after a restart. Do not put credentials in source control or logs.
 
+Password recovery stores BCrypt-hashed OTPs in the `password_reset` table, expires OTPs after five minutes, permits five incorrect attempts, enforces a 60-second resend cooldown and caps sends at five per account per hour. SMTP host, port, authentication, TLS, sender, and credentials are configured through the environment variables described in the README. OTPs are sent only by SMTP and are never returned by API responses or written to application logs. OTP verification returns a short-lived random reset grant; only its SHA-256 hash is stored. Completing a reset increments the user's token version, invalidating previously issued JWTs. Reset passwords require uppercase, lowercase, a number, a special character, and 8–72 characters.
+
 ## Local startup
 
 From the project root, `.\scripts\run-all.ps1` opens visible PowerShell windows for the backend (8080), frontend (5500), and AI service (8000). The backend window reads `%LOCALAPPDATA%\Omniai\admin-login.txt` without displaying values; it supports `email=...` and `password=...` or the `OMNIAI_ADMIN_EMAIL=...` and `OMNIAI_ADMIN_PASSWORD=...` keys. The file remains outside the repository. Run `.\scripts\stop-all.ps1` to stop the tracked process trees and check all three ports.
 
 ## Test cases
 
-The backend test suite passed **41 tests with 0 failures and 0 errors** in the admin-dashboard browser verification run. It includes 35 keyword classification examples, JWT behavior, a classifier fallback regression test, and HTTP workflow tests for villager registration/login, complaint submission and retrieval, admin status changes, and denial of villager access to admin endpoints. The 25 manual and API scenarios are listed in [test-cases/TEST_CASES.md](test-cases/TEST_CASES.md).
+The backend test suite passed **46 tests with 0 failures and 0 errors** after the password recovery changes. In addition to classifier and complaint workflow coverage, five HTTP integration tests cover the OTP reset flow, resend cooldown, generic response for unknown accounts, SMTP failure response, incorrect-attempt lockout, OTP expiry, password replacement, and invalidation of prior JWTs. SMTP is mocked in automated tests; a working SMTP provider is required for real email delivery. The 25 manual and API scenarios are listed in [test-cases/TEST_CASES.md](test-cases/TEST_CASES.md).
 
 ## Screenshot checklist
 

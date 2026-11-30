@@ -2,9 +2,9 @@
 
 ## Result
 
-**2 ITEMS REMAIN**
+**3 ITEMS REMAIN**
 
-Implementation, H2 tests, the API demo, and the held-out ML evaluation completed. Two items remain: MySQL connectivity was not tested because no verified local database credential was available, and a previous exploratory run had emitted Spring Security's temporary generated-password banner. That historical output cannot be recalled; this run printed no password, token, or secret.
+Implementation, H2 tests, the API demo, and the held-out ML evaluation completed. Three items remain: MySQL connectivity was not tested because no verified local database credential was available; real SMTP delivery needs provider settings and was not tested; and a previous exploratory run had emitted Spring Security's temporary generated-password banner. That historical output cannot be recalled; this run printed no password, token, or secret.
 
 ## Problem fixes and evidence
 
@@ -16,6 +16,8 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 | JWT key survives backend restart | PASS | `JwtServiceTest` verified environment-key precedence and token validation after constructing a second service with the persisted local key |
 | Visible three-service startup/shutdown scripts | PASS | Both scripts parse; credential loader supports local `email`/`password` fields and environment-variable keys |
 | H2 API workflow | PASS | Current admin flow verified registration, classification, queue visibility, status/note/history, statistic delta, and villager visibility |
+| Password reset flow | PASS | Five HTTP integration tests cover hashed OTP storage, generic unknown-email response, expiry, attempt limit, resend cooldown, SMTP failure response, password replacement, and prior JWT invalidation |
+| Real SMTP delivery | NOT VERIFIED | No SMTP provider credentials were configured; tests use a mocked `JavaMailSender` |
 | MySQL profile and demo switch | NOT VERIFIED | Demo accepts `-DatabaseProfile MySQL` and selects `dev,local`; no MySQL connection was attempted |
 | Git identity rewrite | PASS | Reachable commit authors and committers use `prasad <prasadboggala1670@gmail.com>`; no Copilot co-author trailer remains |
 | Historical password-output event | HISTORICAL ISSUE | A previous exploratory run emitted Spring Security's generated-password banner; this event cannot be undone. This admin-flow run did not print or log credentials or tokens |
@@ -23,7 +25,7 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 
 ## Verification results
 
-- **Maven:** `.\mvnw.cmd clean test` — 41 tests, 0 failures, 0 errors, 0 skipped; build succeeded.
+- **Maven:** `.\mvnw.cmd clean test` — 46 tests, 0 failures, 0 errors, 0 skipped; build succeeded.
 - **H2 demo:** 14/14 checks passed, covering health, registration/login, complaint submission and reading, admin queue/filter/status/history/stats, villager denial, and port-8080 cleanup.
 - **H2 live startup:** the backend started in `dev,h2` with Hikari start completed, JPA initialized, Tomcat on port 8080, and `Started BackendApplication`; `/api/health` returned HTTP 200.
 - **Live AI service:** `/health` returned HTTP 200 with `model_loaded=true`; `/predict` classified a water complaint and returned a measured confidence.
@@ -71,6 +73,13 @@ Viewport screenshots were reviewed; none shows a password, token, or browser sto
 8. `docs/screenshots/images/08-admin-status-update.png`
 9. `docs/screenshots/images/09-admin-assigned.png`
 10. `docs/screenshots/images/10-villager-assigned.png`
+
+## Password recovery implementation and verification
+
+The login page now links to the forgot-password, OTP verification, and reset-password pages. A Playwright UI run exercised those page transitions with an in-browser API stub and checked the password strength meter, show/hide control, and mismatch validation; it reported **0 page errors and 0 console errors**. The backend integration tests exercise the real HTTP, database, BCrypt, and password-login flow with a mocked SMTP sender. The old password and pre-reset JWT were rejected after the reset, and the new password was accepted. OTPs and reset credentials were not printed or stored in test artifacts.
+
+Real SMTP delivery was not exercised because no SMTP provider settings were supplied. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH`, `SMTP_STARTTLS`, and `SMTP_FROM` in the backend process environment as documented in `README.md` before using password recovery with real accounts.
+
 - **Keyword classifier:** 35/35 expected classifications passed. This is a focused behavior test, not a population accuracy estimate.
 - **ML held-out evaluation:** 120 training rows, 30 test rows, 5 per category, 0 normalized test/training overlaps. Dataset is small and synthetic.
 
@@ -138,9 +147,16 @@ The visible launcher reads `%LOCALAPPDATA%\Omniai\admin-login.txt`, supporting `
 - `.gitignore`, `README.md`
 - `ai-service/evaluate.py` (added), `ai-service/train.py`, `ai-service/test_model.py` (removed)
 - `backend/src/main/java/com/omniai/backend/security/JwtService.java`
-- `backend/src/main/java/com/omniai/backend/service/ComplaintClassifierService.java`, `KeywordClassifier.java`
+- `backend/src/main/java/com/omniai/backend/service/ComplaintClassifierService.java`, `KeywordClassifier.java`, `PasswordResetService.java`
+- `backend/src/main/java/com/omniai/backend/controller/AuthController.java`
+- `backend/src/main/java/com/omniai/backend/config/MailConfiguration.java`
+- `backend/src/main/java/com/omniai/backend/entity/PasswordReset.java`, `User.java`
+- `backend/src/main/java/com/omniai/backend/repository/PasswordResetRepository.java`
 - `backend/src/main/resources/application.properties`
 - `backend/src/test/java/com/omniai/backend/security/JwtServiceTest.java`
+- `backend/src/test/java/com/omniai/backend/controller/PasswordResetIntegrationTest.java`
+- `frontend/pages/login.html`, `forgot-password.html`, `verify-otp.html`, `reset-password.html`
+- `frontend/js/api.js`, `auth-flow.js`, `frontend/css/style.css`
 - `backend/src/test/java/com/omniai/backend/service/ComplaintClassifierServiceTest.java` (new), `KeywordClassifierTest.java`
 - `scripts/demo.ps1`, `scripts/run-all.ps1` (added), `scripts/stop-all.ps1` (added)
 - `docs/PROJECT_DOCUMENTATION.md`, `docs/diagrams/architecture.mmd`, `docs/report/FINAL_REPORT.md`
@@ -152,9 +168,10 @@ The generated JWT key is under the ignored `backend\.local\` directory. No secre
 ## Known problems and next steps
 
 1. Verify MySQL with a locally configured database and valid credentials; H2 is the only database mode tested here.
-2. Replace the small synthetic dataset with reviewed, representative complaints before treating classifier metrics as useful estimates.
-3. The earlier generated-password banner in test output cannot be removed retroactively; this report omits its value.
-4. Capture sanitized screenshots and complete deployment hardening before production use.
+2. Configure and verify real SMTP delivery for password recovery; automated tests use a mocked sender.
+3. Replace the small synthetic dataset with reviewed, representative complaints before treating classifier metrics as useful estimates.
+4. The earlier generated-password banner in test output cannot be removed retroactively; this report omits its value.
+5. Capture sanitized screenshots and complete deployment hardening before production use.
 
 ## Git
 

@@ -44,7 +44,7 @@ When `JWT_SECRET` is configured, `JwtService` decodes and validates that key. Ot
 
 ### 6. Which role checks protect administrator APIs?
 
-`SecurityConfig` requires `hasRole("ADMIN")` for `/api/admin/**`; authenticated non-admin users therefore receive a forbidden response. The JWT filter maps the token’s role claim to Spring’s `ROLE_ADMIN` or `ROLE_VILLAGER` authority. The integration workflow also verifies that a villager is denied admin statistics. See [SecurityConfig](../backend/src/main/java/com/omniai/backend/config/SecurityConfig.java), [JwtAuthenticationFilter](../backend/src/main/java/com/omniai/backend/security/JwtAuthenticationFilter.java), and [ApiWorkflowIntegrationTest](../backend/src/test/java/com/omniai/backend/controller/ApiWorkflowIntegrationTest.java).
+`SecurityConfig` requires `hasRole("ADMIN")` for `/api/admin/**`; authenticated non-admin users therefore receive a forbidden response. The JWT filter looks up the user, checks the token version, and grants the current database role as a Spring authority. A password reset increments the token version, revoking earlier JWTs. The integration workflow also verifies that a villager is denied admin statistics. See [SecurityConfig](../backend/src/main/java/com/omniai/backend/config/SecurityConfig.java), [JwtAuthenticationFilter](../backend/src/main/java/com/omniai/backend/security/JwtAuthenticationFilter.java), and [ApiWorkflowIntegrationTest](../backend/src/test/java/com/omniai/backend/controller/ApiWorkflowIntegrationTest.java).
 
 ### 7. How does the keyword classifier count matches and apply its confidence threshold?
 
@@ -123,7 +123,7 @@ Omniai provides villager registration/sign-in, complaint submission and private 
 
 ### Verified results
 
-The admin-dashboard browser verification’s backend clean test run passed **41 tests with 0 failures and 0 errors**. The API acceptance demo passed **14/14 checks**. The keyword classifier’s focused test set passed **35/35 examples**. The held-out ML run used a stratified 120/30 split, seed 42, with 0 overlaps removed: accuracy **0.5667**, macro precision **0.4762**, and macro recall **0.5667**. In the browser, the water complaint was assigned, the statistics updated, and the villager saw the new status. A regression test also verifies that a strong keyword match is used when ML predicts `OTHER`. See [FINAL_REPORT.md](report/FINAL_REPORT.md) for the recorded evidence.
+The latest backend clean test run passed **46 tests with 0 failures and 0 errors**. Five integration tests cover password recovery, including code expiry, attempt limits, SMTP failure handling, password replacement, and revocation of existing JWTs. SMTP is mocked during automated tests; real delivery requires SMTP environment settings. The admin-dashboard browser verification passed its flow, and the keyword classifier’s focused set passed **35/35 examples**. The held-out ML run used a stratified 120/30 split, seed 42, with 0 overlaps removed: accuracy **0.5667**, macro precision **0.4762**, and macro recall **0.5667**. A regression test verifies that a strong keyword match is used when ML predicts `OTHER`. See [FINAL_REPORT.md](report/FINAL_REPORT.md) for the recorded evidence.
 
 ### Limitations
 

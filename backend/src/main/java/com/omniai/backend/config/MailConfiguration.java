@@ -33,11 +33,11 @@ public class MailConfiguration {
         }
 
         Properties mailProperties = mailSender.getJavaMailProperties();
-        mailProperties.put("mail.smtp.auth", authentication);
-        mailProperties.put("mail.smtp.starttls.enable", startTls);
-        mailProperties.put("mail.smtp.connectiontimeout", 5000);
-        mailProperties.put("mail.smtp.timeout", 5000);
-        mailProperties.put("mail.smtp.writetimeout", 5000);
+        mailProperties.setProperty("mail.smtp.auth", Boolean.toString(authentication));
+        mailProperties.setProperty("mail.smtp.starttls.enable", Boolean.toString(startTls));
+        mailProperties.setProperty("mail.smtp.connectiontimeout", "5000");
+        mailProperties.setProperty("mail.smtp.timeout", "5000");
+        mailProperties.setProperty("mail.smtp.writetimeout", "5000");
         return mailSender;
     }
 }
