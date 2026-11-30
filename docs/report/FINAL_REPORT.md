@@ -2,9 +2,9 @@
 
 ## Result
 
-**3 ITEMS FAILED**
+**2 ITEMS REMAIN**
 
-Implementation, H2 tests, the API demo, and the held-out ML evaluation completed. Three items remain unresolved: MySQL connectivity was not tested because no verified local database credential was available; the requested Git author rewrite cannot use the literal `[YOUR FULL NAME]` and `[YOUR EMAIL]` placeholders; and an earlier exploratory test run had already emitted Spring Security's temporary generated-password banner. The password itself is not repeated here. This run did not print a password, token, or secret.
+Implementation, H2 tests, the API demo, and the held-out ML evaluation completed. Two items remain: MySQL connectivity was not tested because no verified local database credential was available, and a previous exploratory run had emitted Spring Security's temporary generated-password banner. That historical output cannot be recalled; this run printed no password, token, or secret.
 
 ## Problem fixes and evidence
 
@@ -13,11 +13,12 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 | ML evaluation replaced hand-written sample score | PASS | Stratified 80/20 split, seed 42, train-only fit, 30 disjoint test rows, 0 overlaps; metrics below |
 | Keyword vocabulary and test coverage expanded | PASS | 35 explicit classifier examples, including misspellings, plurals, ambiguous text, and no-keyword cases; all passed |
 | JWT key survives backend restart | PASS | `JwtServiceTest` verified environment-key precedence and token validation after constructing a second service with the persisted local key |
-| Visible three-service startup/shutdown scripts | PASS | Both scripts parse; `run-all.ps1` was deliberately not executed as requested |
-| H2 API workflow | PASS | Maven clean test: 80 tests, 0 failures/errors; demo: 14/14 checks passed; live H2 startup verified health HTTP 200 |
+| Visible three-service startup/shutdown scripts | PASS | Both scripts parse; credential loader supports local `email`/`password` fields and environment-variable keys |
+| H2 API workflow | PASS | Current admin flow verified registration, classification, queue visibility, status/note/history, statistic delta, and villager visibility |
 | MySQL profile and demo switch | NOT VERIFIED | Demo accepts `-DatabaseProfile MySQL` and selects `dev,local`; no MySQL connection was attempted |
-| Git identity rewrite | NOT DONE | No remote exists, but the supplied identity values are literal placeholders; no author identity was invented and history was not rewritten |
-| No-password-output requirement | HISTORICAL FAILURE | An earlier exploratory test run emitted Spring Security's temporary generated-password banner; that past output cannot be recalled. No password value is included in this report |
+| Git identity rewrite | PASS | Reachable commit authors and committers use `prasad <prasadboggala1670@gmail.com>`; no Copilot co-author trailer remains |
+| Historical password-output event | HISTORICAL ISSUE | A previous exploratory run emitted Spring Security's generated-password banner; this event cannot be undone. This admin-flow run did not print or log credentials or tokens |
+| Documentation guides | PASS | Added screenshot guide and viva guide with 15 code-grounded answers and measured project results |
 
 ## Verification results
 
@@ -26,6 +27,18 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 - **H2 live startup:** the backend started in `dev,h2` with Hikari start completed, JPA initialized, Tomcat on port 8080, and `Started BackendApplication`; `/api/health` returned HTTP 200.
 - **Live AI service:** `/health` returned HTTP 200 with `model_loaded=true`; `/predict` classified a water complaint and returned a measured confidence.
 - **Frontend:** `http://127.0.0.1:5500/` returned HTTP 200.
+- **Admin flow:** registered a synthetic villager (HTTP 201), logged in, submitted `water pipe leaking near the school` as `WATER` (HTTP 201), and logged in as admin. The complaint appeared in the WATER queue; changing it to `ASSIGNED` returned HTTP 200, and history contained the update note. Statistics verified `SUBMITTED` decreased by one and `ASSIGNED` increased by one. The villager logged in again and fetched the complaint as `ASSIGNED`.
+- **Browser pages:** the landing page and all six frontend pages returned HTTP 200 with **0 console errors**. Authenticated requests were exercised against the real API to avoid exposing the local admin password or JWT through browser tooling.
+- **Cleanup:** all services launched for this run were stopped; ports 8080, 5500, and 8000 were free.
+
+| Admin-flow step | Result | Evidence |
+|---|---|---|
+| Villager registration and sign-in | PASS | `POST /api/auth/register` HTTP 201 (`VILLAGER`); login HTTP 200 |
+| Complaint submission | PASS | `POST /api/complaints` HTTP 201; category `WATER`, initial status `SUBMITTED` |
+| Admin sign-in and queue | PASS | Admin login HTTP 200; `GET /api/admin/complaints?category=WATER` returned the complaint |
+| Status update and history | PASS | `PATCH /api/admin/complaints/{id}/status` HTTP 200; status `ASSIGNED`; history verified the note `Assigned to water team for inspection.` |
+| Statistics | PASS | Before/after API responses verified `SUBMITTED` decreased by 1 and `ASSIGNED` increased by 1 |
+| Villager confirmation | PASS | Villager logged in again; `GET /api/complaints/my` returned the same complaint as `ASSIGNED` |
 - **Keyword classifier:** 35/35 expected classifications passed. This is a focused behavior test, not a population accuracy estimate.
 - **ML held-out evaluation:** 120 training rows, 30 test rows, 5 per category, 0 normalized test/training overlaps. Dataset is small and synthetic.
 
@@ -99,16 +112,17 @@ The visible launcher reads `%LOCALAPPDATA%\Omniai\admin-login.txt`, supporting `
 - `backend/src/test/java/com/omniai/backend/service/KeywordClassifierTest.java`
 - `scripts/demo.ps1`, `scripts/run-all.ps1` (added), `scripts/stop-all.ps1` (added)
 - `docs/PROJECT_DOCUMENTATION.md`, `docs/diagrams/architecture.mmd`, `docs/report/FINAL_REPORT.md`
+- `docs/screenshots/CHECKLIST.md`, `docs/screenshots/SCREENSHOT_GUIDE.md` (new), `docs/VIVA_GUIDE.md` (new)
+- `README.md`
 
 The generated JWT key is under the ignored `backend\.local\` directory. No secret file was intentionally staged.
 
 ## Known problems and next steps
 
-1. Provide the real Git author name and email before rewriting commit authors; the placeholder values were not used.
-2. Verify MySQL with a locally configured database and valid credentials; H2 is the only database mode tested here.
-3. Replace the small synthetic dataset with reviewed, representative complaints before treating classifier metrics as useful estimates.
-4. The earlier generated-password banner in test output cannot be removed retroactively; this report omits its value.
-5. Capture sanitized screenshots and complete deployment hardening before production use.
+1. Verify MySQL with a locally configured database and valid credentials; H2 is the only database mode tested here.
+2. Replace the small synthetic dataset with reviewed, representative complaints before treating classifier metrics as useful estimates.
+3. The earlier generated-password banner in test output cannot be removed retroactively; this report omits its value.
+4. Capture sanitized screenshots and complete deployment hardening before production use.
 
 ## Git
 

@@ -72,7 +72,7 @@ Passwords are stored as BCrypt hashes. Admin bootstrap credentials are read from
 
 ## Local startup
 
-From the project root, `.\scripts\run-all.ps1` opens visible PowerShell windows for the backend (8080), frontend (5500), and AI service (8000). The backend window reads `OMNIAI_ADMIN_EMAIL` and `OMNIAI_ADMIN_PASSWORD` from `%LOCALAPPDATA%\Omniai\admin-login.txt` without displaying them. That file uses one `KEY=VALUE` entry per line and remains outside the repository. Run `.\scripts\stop-all.ps1` to stop the tracked process trees and check all three ports.
+From the project root, `.\scripts\run-all.ps1` opens visible PowerShell windows for the backend (8080), frontend (5500), and AI service (8000). The backend window reads `%LOCALAPPDATA%\Omniai\admin-login.txt` without displaying values; it supports `email=...` and `password=...` or the `OMNIAI_ADMIN_EMAIL=...` and `OMNIAI_ADMIN_PASSWORD=...` keys. The file remains outside the repository. Run `.\scripts\stop-all.ps1` to stop the tracked process trees and check all three ports.
 
 ## Test cases
 
@@ -80,7 +80,7 @@ The backend test suite passed **80 tests with 0 failures and 0 errors** in the v
 
 ## Screenshot checklist
 
-Capture the screens listed in [screenshots/CHECKLIST.md](screenshots/CHECKLIST.md) using only synthetic demo data. Do not include real resident information, access tokens, passwords, or other credentials in screenshots.
+Capture the screens listed in [screenshots/CHECKLIST.md](screenshots/CHECKLIST.md) and follow [screenshots/SCREENSHOT_GUIDE.md](screenshots/SCREENSHOT_GUIDE.md), using only synthetic demo data. Do not include real resident information, access tokens, passwords, or other credentials in screenshots.
 
 ## Conclusion
 
@@ -120,3 +120,5 @@ Omniai provides a single workflow for reporting community issues, assigning them
 13. How does the API ensure that villagers can only read their own complaints?
 14. Why are both H2 and MySQL profiles supported?
 15. What changes are needed before production use?
+
+See [VIVA_GUIDE.md](VIVA_GUIDE.md) for a timed presentation script, answers grounded in the implementation, follow-up questions, and a project summary.

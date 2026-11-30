@@ -1,6 +1,7 @@
 # Screenshot checklist
 
 Capture sanitized screenshots with synthetic sample accounts and complaints only.
+Follow [SCREENSHOT_GUIDE.md](SCREENSHOT_GUIDE.md) for URLs, synthetic inputs, capture order, and redaction rules.
 
 - [ ] Landing page and its registration/sign-in actions
 - [ ] Villager registration form (no entered password visible)

@@ -103,4 +103,4 @@ Passwords are stored as BCrypt hashes. Administrator credentials and MySQL crede
 .\.venv\Scripts\python.exe evaluate.py
 ```
 
-See [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md) for architecture, module details, API routes, test cases, MySQL setup, limitations, and viva questions.
+See [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md) for architecture, module details, API routes, test cases, MySQL setup, limitations, and viva questions. Presentation materials are in [docs/VIVA_GUIDE.md](docs/VIVA_GUIDE.md) and [docs/screenshots/SCREENSHOT_GUIDE.md](docs/screenshots/SCREENSHOT_GUIDE.md).
