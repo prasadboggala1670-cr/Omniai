@@ -109,12 +109,17 @@ try {
 `$credentialPath = $(Quote-PowerShellLiteral $credentialFile)
 `$credentials = @{}
 foreach (`$line in Get-Content -LiteralPath `$credentialPath) {
-    if (`$line -match '^\s*(OMNIAI_ADMIN_EMAIL|OMNIAI_ADMIN_PASSWORD)\s*=\s*(.*)\s*$') {
-        `$credentials[`$Matches[1]] = `$Matches[2]
+    if (`$line -match '^\s*(OMNIAI_ADMIN_EMAIL|OMNIAI_ADMIN_PASSWORD|email|password)\s*=\s*(.*)\s*$') {
+        `$key = switch (`$Matches[1].ToLowerInvariant()) {
+            'email' { 'OMNIAI_ADMIN_EMAIL' }
+            'password' { 'OMNIAI_ADMIN_PASSWORD' }
+            default { `$Matches[1].ToUpperInvariant() }
+        }
+        `$credentials[`$key] = `$Matches[2]
     }
 }
 if ([string]::IsNullOrWhiteSpace(`$credentials['OMNIAI_ADMIN_EMAIL']) -or [string]::IsNullOrWhiteSpace(`$credentials['OMNIAI_ADMIN_PASSWORD'])) {
-    throw 'Administrator credentials file must contain OMNIAI_ADMIN_EMAIL and OMNIAI_ADMIN_PASSWORD entries.'
+    throw 'Administrator credentials file must contain email/password or OMNIAI_ADMIN_EMAIL/OMNIAI_ADMIN_PASSWORD entries.'
 }
 `$env:OMNIAI_ADMIN_EMAIL = `$credentials['OMNIAI_ADMIN_EMAIL']
 `$env:OMNIAI_ADMIN_PASSWORD = `$credentials['OMNIAI_ADMIN_PASSWORD']

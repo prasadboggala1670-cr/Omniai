@@ -52,7 +52,7 @@ Omniai/
 
 ## Run locally
 
-The `dev,h2` profiles provide an isolated in-memory database for development and demos; they do not require MySQL. From the project root, `.\scripts\run-all.ps1` opens three visible PowerShell windows for the backend (8080), frontend (5500), and AI service (8000). It reads the administrator credentials from `%LOCALAPPDATA%\Omniai\admin-login.txt`, which must contain `OMNIAI_ADMIN_EMAIL=...` and `OMNIAI_ADMIN_PASSWORD=...` lines. The script does not display those values. Stop only the processes recorded by the launcher with `.\scripts\stop-all.ps1`.
+The `dev,h2` profiles provide an isolated in-memory database for development and demos; they do not require MySQL. From the project root, `.\scripts\run-all.ps1` opens three visible PowerShell windows for the backend (8080), frontend (5500), and AI service (8000). It reads the administrator credentials from `%LOCALAPPDATA%\Omniai\admin-login.txt`, supporting `email=...` and `password=...` (or the corresponding `OMNIAI_ADMIN_EMAIL` and `OMNIAI_ADMIN_PASSWORD` keys). The script does not display those values. Stop only the processes recorded by the launcher with `.\scripts\stop-all.ps1`.
 
 ```powershell
 # Backend (from backend/)

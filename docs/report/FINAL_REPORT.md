@@ -86,7 +86,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1 -Database
 
 For MySQL, prepare the local database and the ignored `backend\src\main\resources\application-local.properties` using the existing project setup process. Do not copy its contents into source control or logs. `scripts\demo.ps1 -DatabaseProfile MySQL` selects `dev,local`.
 
-The visible launcher expects `%LOCALAPPDATA%\Omniai\admin-login.txt` to contain `OMNIAI_ADMIN_EMAIL=...` and `OMNIAI_ADMIN_PASSWORD=...` entries. The script reads the values into the backend process environment and does not print them.
+The visible launcher reads `%LOCALAPPDATA%\Omniai\admin-login.txt`, supporting `email=...` and `password=...` (or `OMNIAI_ADMIN_EMAIL=...` and `OMNIAI_ADMIN_PASSWORD=...`). Values are loaded into the backend process environment and are not printed.
 
 ## Changed files
 
