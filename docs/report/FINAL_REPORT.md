@@ -14,7 +14,7 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 | Keyword vocabulary and test coverage expanded | PASS | 35 explicit classifier examples, including misspellings, plurals, ambiguous text, and no-keyword cases; all passed |
 | JWT key survives backend restart | PASS | `JwtServiceTest` verified environment-key precedence and token validation after constructing a second service with the persisted local key |
 | Visible three-service startup/shutdown scripts | PASS | Both scripts parse; `run-all.ps1` was deliberately not executed as requested |
-| H2 API workflow | PASS | Maven clean test: 80 tests, 0 failures/errors; demo: 14/14 checks passed |
+| H2 API workflow | PASS | Maven clean test: 80 tests, 0 failures/errors; demo: 14/14 checks passed; live H2 startup verified health HTTP 200 |
 | MySQL profile and demo switch | NOT VERIFIED | Demo accepts `-DatabaseProfile MySQL` and selects `dev,local`; no MySQL connection was attempted |
 | Git identity rewrite | NOT DONE | No remote exists, but the supplied identity values are literal placeholders; no author identity was invented and history was not rewritten |
 | No-password-output requirement | HISTORICAL FAILURE | An earlier exploratory test run emitted Spring Security's temporary generated-password banner; that past output cannot be recalled. No password value is included in this report |
@@ -23,6 +23,9 @@ Implementation, H2 tests, the API demo, and the held-out ML evaluation completed
 
 - **Maven:** `.\mvnw.cmd clean test` — 80 tests, 0 failures, 0 errors, 0 skipped; build succeeded.
 - **H2 demo:** 14/14 checks passed, covering health, registration/login, complaint submission and reading, admin queue/filter/status/history/stats, villager denial, and port-8080 cleanup.
+- **H2 live startup:** the backend started in `dev,h2` with Hikari start completed, JPA initialized, Tomcat on port 8080, and `Started BackendApplication`; `/api/health` returned HTTP 200.
+- **Live AI service:** `/health` returned HTTP 200 with `model_loaded=true`; `/predict` classified a water complaint and returned a measured confidence.
+- **Frontend:** `http://127.0.0.1:5500/` returned HTTP 200.
 - **Keyword classifier:** 35/35 expected classifications passed. This is a focused behavior test, not a population accuracy estimate.
 - **ML held-out evaluation:** 120 training rows, 30 test rows, 5 per category, 0 normalized test/training overlaps. Dataset is small and synthetic.
 
